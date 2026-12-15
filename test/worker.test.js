@@ -58,7 +58,8 @@ test("applies security headers to HTML responses when recording is disabled", as
       response.headers.get("content-type"),
       "text/html; charset=utf-8",
     );
-    assert.equal(response.headers.get("cache-control"), "public, max-age=300");
+    assert.equal(response.headers.get("cache-control"), "private, no-store");
+    assert.equal(response.headers.get("etag"), null);
     assertSecurityHeaders(response);
     assert.equal(
       original.headers.get("x-frame-options"),
@@ -122,11 +123,14 @@ test("applies security headers and injects recorder script for HTML responses wh
   const body = await response.text();
 
   assert.equal(capturedSelector, "body");
-  assert.match(appendedContent, /https:\/\/a\.chrisdoc\.dev\/recorder\.js/);
+  assert.match(appendedContent, /src="\/recorder\.js"/);
+  assert.match(appendedContent, /integrity="sha384-/);
+  assert.match(appendedContent, /crossorigin="anonymous"/);
   assert.deepEqual(appendedOptions, { html: true });
-  assert.match(body, /https:\/\/a\.chrisdoc\.dev\/recorder\.js/);
+  assert.match(body, /src="\/recorder\.js"/);
   assert.equal(response.status, 200);
-  assert.equal(response.headers.get("etag"), '"abc123"');
+  assert.equal(response.headers.get("cache-control"), "private, no-store");
+  assert.equal(response.headers.get("etag"), null);
   assertSecurityHeaders(response);
 });
 

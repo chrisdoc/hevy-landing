@@ -7,7 +7,15 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": true,
+    "run_worker_first": [
+      "/*",
+      "!/_astro/*",
+      "!/demo/*",
+      "!/favicon.svg",
+      "!/og-card.*",
+      "!/robots.txt",
+      "!/sitemap*.xml",
+    ],
     "not_found_handling": "404-page",
   },
 }

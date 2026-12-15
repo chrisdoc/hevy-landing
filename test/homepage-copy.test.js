@@ -3,13 +3,28 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 
-test("repeated copy clicks restore the original button label", async () => {
+async function setupCopyHarness({
+  label = "Copy",
+  ariaLabel = "Copy hosted MCP URL",
+  writeText = async () => {},
+} = {}) {
   const timers = new Map();
   let nextTimer = 0;
   let copy;
+  const attributes = new Map();
+  if (ariaLabel !== null) {
+    attributes.set("aria-label", ariaLabel);
+  }
   const button = {
     dataset: { copy: "payload" },
-    textContent: "Copy",
+    textContent: label,
+    getAttribute: (name) => attributes.get(name) ?? null,
+    setAttribute: (name, value) => {
+      attributes.set(name, String(value));
+    },
+    removeAttribute: (name) => {
+      attributes.delete(name);
+    },
     addEventListener(_type, handler) {
       copy = handler;
     },
@@ -25,6 +40,7 @@ test("repeated copy clicks restore the original button label", async () => {
     getElementById: (id) => targets.get(id),
     querySelector: () => ({ hidden: true }),
     documentElement: { classList: { add() {} } },
+    createRange: () => ({ selectNodeContents() {} }),
   };
   const script = await readFile(
     new URL("../src/scripts/homepage.js", import.meta.url),
@@ -33,22 +49,78 @@ test("repeated copy clicks restore the original button label", async () => {
 
   runInNewContext(script, {
     document,
-    navigator: { clipboard: { writeText: async () => {} } },
+    navigator: { clipboard: { writeText } },
     clearTimeout: (id) => timers.delete(id),
     setTimeout: (callback) => {
       const id = ++nextTimer;
       timers.set(id, callback);
       return id;
     },
-    window: {},
+    window: {
+      getSelection: () => ({
+        removeAllRanges() {},
+        addRange() {},
+      }),
+    },
   });
 
+  return { button, copy, timers };
+}
+
+test("repeated copy clicks restore the original button label", async () => {
+  const { button, copy, timers } = await setupCopyHarness();
+
   await copy();
+  assert.equal(button.textContent, "Copied!");
+  assert.equal(button.getAttribute("aria-label"), null);
+
   const previousTimer = [...timers.keys()][0];
   await copy();
 
   assert.equal(button.textContent, "Copied!");
+  assert.equal(button.getAttribute("aria-label"), null);
   assert.equal(timers.has(previousTimer), false);
   for (const callback of timers.values()) callback();
   assert.equal(button.textContent, "Copy");
+  assert.equal(button.getAttribute("aria-label"), "Copy hosted MCP URL");
+});
+
+test("clipboard failure clears aria-label and a successful retry restores it", async () => {
+  let shouldFail = true;
+  const { button, copy, timers } = await setupCopyHarness({
+    label: "Copy prompt ↗",
+    ariaLabel: "Copy prompt for first question",
+    writeText: async () => {
+      if (shouldFail) throw new Error("Clipboard denied");
+    },
+  });
+
+  await copy();
+  assert.equal(button.textContent, "Select & copy");
+  assert.equal(button.getAttribute("aria-label"), null);
+  assert.equal(timers.size, 0);
+
+  shouldFail = false;
+  await copy();
+  assert.equal(button.textContent, "Copied!");
+  assert.equal(button.getAttribute("aria-label"), null);
+
+  for (const callback of timers.values()) callback();
+  assert.equal(button.textContent, "Copy prompt ↗");
+  assert.equal(
+    button.getAttribute("aria-label"),
+    "Copy prompt for first question",
+  );
+});
+
+test("buttons without an initial aria-label stay without one after reset", async () => {
+  const { button, copy, timers } = await setupCopyHarness({ ariaLabel: null });
+
+  await copy();
+  assert.equal(button.textContent, "Copied!");
+  assert.equal(button.getAttribute("aria-label"), null);
+
+  for (const callback of timers.values()) callback();
+  assert.equal(button.textContent, "Copy");
+  assert.equal(button.getAttribute("aria-label"), null);
 });
