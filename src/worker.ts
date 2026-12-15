@@ -70,6 +70,41 @@ const consentRequiredCountries = new Set([
   "XI",
 ]);
 
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "frame-ancestors 'none'",
+  "form-action 'self'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "script-src 'self' https://a.chrisdoc.dev https://cdn.eu.amplitude.com",
+  "connect-src 'self' https://a.chrisdoc.dev https://api.eu.amplitude.com https://sr-client-cfg.eu.amplitude.com",
+  "worker-src 'self' blob:",
+].join("; ");
+
+export const securityHeaders: Readonly<Record<string, string>> = {
+  "Content-Security-Policy": contentSecurityPolicy,
+  "X-Frame-Options": "DENY",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+};
+
+function withSecurityHeaders(response: Response): Response {
+  const headers = new Headers(response.headers);
+  for (const [name, value] of Object.entries(securityHeaders)) {
+    headers.set(name, value);
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 function canRecord(request: CloudflareRequest): boolean {
   const country = request.cf?.country;
   return country != null && !consentRequiredCountries.has(country);
@@ -131,7 +166,7 @@ export default {
     }
 
     if (!isHtmlContentType(contentType)) {
-      return response;
+      return withSecurityHeaders(response);
     }
 
     const headers = new Headers(response.headers);
@@ -146,15 +181,17 @@ export default {
     });
 
     if (!canRecord(request)) {
-      return isolatedResponse;
+      return withSecurityHeaders(isolatedResponse);
     }
 
-    return new HTMLRewriter()
+    const transformed = new HTMLRewriter()
       .on("body", {
         element(element) {
           element.append(recorderScript, { html: true });
         },
       })
       .transform(isolatedResponse);
+
+    return withSecurityHeaders(transformed);
   },
 } satisfies ExportedHandler<Env>;
