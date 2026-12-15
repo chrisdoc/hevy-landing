@@ -40,6 +40,7 @@ const bindCopyButtons = (setup: HTMLElement) => {
         try {
           await navigator.clipboard.writeText(copyValue);
           if (label) label.textContent = "Copied";
+          if (!isPrompt) window.amplitude?.track("Setup Config Copied");
           if (status) {
             status.textContent = isPrompt
               ? "Question copied. Paste it into your assistant after reconnecting."
