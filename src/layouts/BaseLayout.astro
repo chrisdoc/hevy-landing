@@ -23,8 +23,8 @@ if (import.meta.env.PROD && !umamiWebsiteId) {
   );
 }
 if (import.meta.env.PROD && !umamiScriptIntegrity) {
-  throw new Error(
-    "Missing required PUBLIC_UMAMI_SCRIPT_INTEGRITY for production build",
+  console.warn(
+    "PUBLIC_UMAMI_SCRIPT_INTEGRITY is not set; omitting Umami analytics script until a valid SRI hash is configured.",
   );
 }
 if (umamiScriptIntegrity && !sriPattern.test(umamiScriptIntegrity)) {

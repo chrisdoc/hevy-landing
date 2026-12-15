@@ -24,7 +24,7 @@ npm run deploy:dry-run
 
 The production output is generated in `dist/`. Wrangler publishes that directory through Cloudflare Workers Static Assets. Production deployments should run from the `main` branch only.
 
-Umami is configured at build time through `PUBLIC_UMAMI_SCRIPT_URL`, `PUBLIC_UMAMI_WEBSITE_ID`, and `PUBLIC_UMAMI_SCRIPT_INTEGRITY`. Set all three as Cloudflare Workers Build variables; they are not runtime Worker bindings.
+Umami is configured at build time through `PUBLIC_UMAMI_SCRIPT_URL`, `PUBLIC_UMAMI_WEBSITE_ID`, and `PUBLIC_UMAMI_SCRIPT_INTEGRITY`. Set all three as Cloudflare Workers Build variables; they are not runtime Worker bindings. If `PUBLIC_UMAMI_SCRIPT_INTEGRITY` is unset, the production build succeeds but omits the Umami `<script>` tag rather than rendering an unverified external script.
 
 Heatmaps and session recordings are injected by `src/worker.ts` only for requests from outside the EU/EEA, the UK, and Switzerland. Requests without a Cloudflare country signal are not recorded. The Worker uses Cloudflare's country detection before the browser receives the recorder script; update the region list and add a consent mechanism before enabling recording for protected regions.
 

@@ -155,6 +155,10 @@ test("worker source and BaseLayout.astro have no unverified external script tags
   );
   assert.match(baseLayoutSource, /PUBLIC_UMAMI_SCRIPT_INTEGRITY/);
   assert.match(baseLayoutSource, /integrity=\{umamiScriptIntegrity\}/);
+  assert.match(
+    baseLayoutSource,
+    /umamiScriptUrl\s*&&\s*umamiWebsiteId\s*&&\s*umamiScriptIntegrity/,
+  );
 });
 
 test("rendered dist/index.html has integrity and crossorigin on every external script", async () => {
