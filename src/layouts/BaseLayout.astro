@@ -18,6 +18,8 @@ const {
 const canonical = new URL(canonicalPath, Astro.site ?? Astro.url);
 const umamiScriptUrl = import.meta.env.PUBLIC_UMAMI_SCRIPT_URL;
 const umamiWebsiteId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
+const umamiScriptIntegrity = import.meta.env.PUBLIC_UMAMI_SCRIPT_INTEGRITY;
+const sriPattern = /^sha(?:256|384|512)-[A-Za-z0-9+/]+=*$/;
 
 if (import.meta.env.PROD && !umamiScriptUrl) {
   throw new Error(
@@ -27,6 +29,16 @@ if (import.meta.env.PROD && !umamiScriptUrl) {
 if (import.meta.env.PROD && !umamiWebsiteId) {
   throw new Error(
     "Missing required PUBLIC_UMAMI_WEBSITE_ID for production build",
+  );
+}
+if (import.meta.env.PROD && !umamiScriptIntegrity) {
+  console.warn(
+    "PUBLIC_UMAMI_SCRIPT_INTEGRITY is not set; omitting Umami analytics script until a valid SRI hash is configured.",
+  );
+}
+if (umamiScriptIntegrity && !sriPattern.test(umamiScriptIntegrity)) {
+  throw new Error(
+    "Invalid PUBLIC_UMAMI_SCRIPT_INTEGRITY: expected a sha256-, sha384-, or sha512- SRI hash",
   );
 }
 ---
@@ -73,6 +85,8 @@ if (import.meta.env.PROD && !umamiWebsiteId) {
     <script
       is:inline
       src="https://cdn.eu.amplitude.com/script/2c1364773d431e6bc83e4468d2c66ac3.js"
+      integrity="sha384-MpsnllL+A08dgNKruSgMVth3ovNBciYmEm/5oF4SH7S3I38NuphElLLccSggpGUN"
+      crossorigin="anonymous"
     ></script>
     <script is:inline>
       // Public, ingestion-scoped project key. Events only: no autocapture or
@@ -88,11 +102,13 @@ if (import.meta.env.PROD && !umamiWebsiteId) {
       Skip to content
     </a>
     <slot />
-    {umamiScriptUrl && umamiWebsiteId && (
+    {umamiScriptUrl && umamiWebsiteId && umamiScriptIntegrity && (
       <script
         is:inline
         defer
         src={umamiScriptUrl}
+        integrity={umamiScriptIntegrity}
+        crossorigin="anonymous"
         data-website-id={umamiWebsiteId}
         data-domains="hevy-mcp.dev"
         data-do-not-track="true"
