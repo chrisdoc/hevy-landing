@@ -371,7 +371,11 @@ const description =
             >
               Copy
             </button>
-            <pre><code id="claude-url">https://mcp.hevy-mcp.dev/mcp</code></pre>
+            <pre
+              tabindex="0"
+              role="region"
+              aria-label="Hosted MCP URL"
+            ><code id="claude-url">https://mcp.hevy-mcp.dev/mcp</code></pre>
           </div>
           <p>
             Follow the authorization steps and enter your Hevy API key when
@@ -396,7 +400,11 @@ const description =
             >
               Copy
             </button>
-            <pre><code id="codex-code">export HEVY_API_KEY=your-hevy-api-key
+            <pre
+              tabindex="0"
+              role="region"
+              aria-label="Codex setup commands"
+            ><code id="codex-code">export HEVY_API_KEY=your-hevy-api-key
 codex mcp add hevy \
   --url https://mcp.hevy-mcp.dev/mcp \
   --bearer-token-env-var HEVY_API_KEY</code></pre>
@@ -427,7 +435,11 @@ codex mcp add hevy \
             >
               Copy
             </button>
-            <pre><code id="http-code">&#123;
+            <pre
+              tabindex="0"
+              role="region"
+              aria-label="HTTP client configuration"
+            ><code id="http-code">&#123;
   "mcpServers": &#123;
     "hevy": &#123;
       "url": "https://mcp.hevy-mcp.dev/mcp",
@@ -460,7 +472,11 @@ codex mcp add hevy \
             >
               Copy
             </button>
-            <pre><code id="local-code">&#123;
+            <pre
+              tabindex="0"
+              role="region"
+              aria-label="Local server configuration"
+            ><code id="local-code">&#123;
   "mcpServers": &#123;
     "hevy": &#123;
       "command": "npx",
