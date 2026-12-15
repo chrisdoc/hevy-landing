@@ -821,7 +821,8 @@ html:not(.enhanced) [data-copy] {
 html:not(.enhanced) .panel + .panel {
   border-top: 1px solid var(--line);
 }
-.panel[tabindex]:focus-visible {
+.panel[tabindex]:focus-visible,
+.code-wrap pre[tabindex]:focus-visible {
   outline: 3px solid #4283d5;
   outline-offset: -4px;
 }
