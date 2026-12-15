@@ -73,13 +73,78 @@ function canRecord(request: CloudflareRequest): boolean {
   return country != null && !consentRequiredCountries.has(country);
 }
 
+function isHtmlContentType(contentType: string): boolean {
+  return contentType.toLowerCase().includes("text/html");
+}
+
+function appendVary(headers: Headers, token: string): void {
+  const existing = headers.get("vary");
+  if (!existing) {
+    headers.set("vary", token);
+    return;
+  }
+
+  const tokens = existing
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
+
+  if (tokens.some((value) => value.toLowerCase() === token.toLowerCase())) {
+    return;
+  }
+
+  headers.set("vary", [...tokens, token].join(", "));
+}
+
+function withoutConditionalHeaders(request: CloudflareRequest): Request {
+  const headers = new Headers(request.headers);
+  headers.delete("if-none-match");
+  headers.delete("if-modified-since");
+  return new Request(request, { headers });
+}
+
 export default {
   async fetch(request: CloudflareRequest, env: Env): Promise<Response> {
-    const response = await env.ASSETS.fetch(request);
-    const contentType = response.headers.get("content-type") ?? "";
+    let response = await env.ASSETS.fetch(request);
+    let contentType = response.headers.get("content-type") ?? "";
 
-    if (!canRecord(request) || !contentType.includes("text/html")) {
+    if (
+      response.status === 304 &&
+      (request.headers.has("if-none-match") ||
+        request.headers.has("if-modified-since")) &&
+      (isHtmlContentType(contentType) || contentType === "")
+    ) {
+      const uncachedResponse = await env.ASSETS.fetch(
+        withoutConditionalHeaders(request),
+      );
+      const uncachedContentType =
+        uncachedResponse.headers.get("content-type") ?? "";
+
+      if (isHtmlContentType(uncachedContentType)) {
+        response = uncachedResponse;
+        contentType = uncachedContentType;
+      } else {
+        await uncachedResponse.body?.cancel();
+      }
+    }
+
+    if (!isHtmlContentType(contentType)) {
       return response;
+    }
+
+    const headers = new Headers(response.headers);
+    headers.set("cache-control", "private, no-store");
+    headers.delete("etag");
+    appendVary(headers, "CF-IPCountry");
+
+    const isolatedResponse = new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+
+    if (!canRecord(request)) {
+      return isolatedResponse;
     }
 
     return new HTMLRewriter()
@@ -88,6 +153,6 @@ export default {
           element.append(recorderScript, { html: true });
         },
       })
-      .transform(response);
+      .transform(isolatedResponse);
   },
 } satisfies ExportedHandler<Env>;
