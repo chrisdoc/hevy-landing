@@ -1,0 +1,30 @@
+# Dependabot version updates, grouped to keep PR volume low.
+# Security updates are grouped separately and are not held back by the cooldown.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      # All minor and patch bumps land in a single weekly PR.
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+      # Majors are grouped too, but kept apart so breaking changes
+      # can be reviewed (and reverted) without blocking the rest.
+      major:
+        patterns:
+          - "*"
+        update-types:
+          - major
