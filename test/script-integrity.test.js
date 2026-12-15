@@ -78,11 +78,19 @@ class MockHTMLRewriter {
       return result;
     });
 
-    return {
+    const stream = new ReadableStream({
+      async start(controller) {
+        const html = await bodyPromise;
+        controller.enqueue(new TextEncoder().encode(html));
+        controller.close();
+      },
+    });
+
+    return new Response(stream, {
       headers,
       status: response.status,
-      text: () => bodyPromise,
-    };
+      statusText: response.statusText,
+    });
   }
 }
 

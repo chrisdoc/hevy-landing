@@ -13,6 +13,7 @@
       "!/demo/*",
       "!/favicon.svg",
       "!/og-card.*",
+      "!/recorder.js",
       "!/robots.txt",
       "!/sitemap*.xml",
     ],
