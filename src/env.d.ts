@@ -8,3 +8,10 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+interface Window {
+  amplitude?: {
+    init(apiKey: string, options?: Record<string, unknown>): void;
+    track(eventType: string): void;
+  };
+}
