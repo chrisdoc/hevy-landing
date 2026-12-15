@@ -14,19 +14,19 @@
     "deploy:dry-run": "npm run build && wrangler deploy --dry-run --outdir .wrangler/dry-run"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.4",
-    "@fontsource-variable/archivo": "5.3.0",
-    "@fontsource-variable/dm-sans": "5.3.0",
-    "@fontsource-variable/manrope": "5.3.0",
-    "@fontsource-variable/martian-mono": "5.3.0",
-    "astro": "7.3.5",
-    "astro-llms-md": "^3.0.2"
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/archivo": "5.3.1",
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/manrope": "5.3.2",
+    "@fontsource-variable/martian-mono": "5.3.1",
+    "astro": "7.4.14",
+    "astro-llms-md": "^3.0.3"
   },
   "devDependencies": {
-    "@astrojs/check": "0.9.10",
-    "prettier": "^3.9.9",
-    "prettier-plugin-astro": "^1.1.0",
+    "@astrojs/check": "0.9.12",
+    "prettier": "^3.10.2",
+    "prettier-plugin-astro": "^1.1.2",
     "typescript": "6.0.3",
-    "wrangler": "4.140.0"
+    "wrangler": "4.171.1"
   }
 }
