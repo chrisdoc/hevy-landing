@@ -60,14 +60,17 @@ if (import.meta.env.PROD && !umamiWebsiteId) {
     />
     <script
       is:inline
-      src="https://cdn.eu.amplitude.com/script/2c1364773d431e6bc83e4468d2c66ac3.js"
+      src="https://cdn.amplitude.com/libs/analytics-browser-2.42.4-min.js.gz"
     ></script>
     <script is:inline>
-      // Public, ingestion-scoped project key. Events only: no autocapture or
-      // session replay, so EU visitors are not recorded without consent.
+      // Plain Analytics SDK (no session replay plugin). Public, ingestion-scoped
+      // project key. Events only, so EU visitors are not recorded without consent.
       window.amplitude?.init("2c1364773d431e6bc83e4468d2c66ac3", {
         serverZone: "EU",
         autocapture: false,
+        // Ignore remote project settings so replay/autocapture can't be
+        // switched on from the Amplitude dashboard.
+        fetchRemoteConfig: false,
       });
     </script>
   </head>
