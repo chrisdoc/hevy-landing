@@ -306,8 +306,11 @@ const description =
           <p>
             API access requires a <strong>Hevy PRO subscription</strong>. Create
             your key in{" "}
-            <a href="https://hevy.com/settings?developer">Hevy’s API settings ↗</a> and
-            keep it secure. You’ll enter it during setup, not on this website.
+            <a href="https://hevy.com/settings?developer">
+              Hevy’s API settings ↗
+            </a>{" "}
+            and keep it secure. You’ll enter it during setup, not on this
+            website.
           </p>
         </div>
       </div>
@@ -367,6 +370,7 @@ const description =
             <button
               class="copy"
               data-copy="claude-url"
+              data-copy-label="Hosted MCP URL"
               aria-label="Copy hosted MCP URL"
             >
               Copy
@@ -396,6 +400,7 @@ const description =
             <button
               class="copy"
               data-copy="codex-code"
+              data-copy-label="Codex configuration"
               aria-label="Copy Codex configuration"
             >
               Copy
@@ -431,6 +436,7 @@ codex mcp add hevy \
             <button
               class="copy"
               data-copy="http-code"
+              data-copy-label="HTTP client configuration"
               aria-label="Copy HTTP client configuration"
             >
               Copy
@@ -468,6 +474,7 @@ codex mcp add hevy \
             <button
               class="copy"
               data-copy="local-code"
+              data-copy-label="Local server configuration"
               aria-label="Copy local server configuration"
             >
               Copy
@@ -509,6 +516,7 @@ codex mcp add hevy \
         <button
           class="copy-prompt"
           data-copy="first-prompt"
+          data-copy-label="Prompt for first question"
           aria-label="Copy prompt for first question"
         >
           Copy prompt <span aria-hidden="true">↗</span>
