@@ -849,6 +849,7 @@ html:not(.enhanced) .panel + .panel {
 .footer-links a {
   display: inline-flex;
   align-items: center;
+  gap: 0.3em;
   min-height: 44px;
 }
 .panel,
@@ -906,6 +907,7 @@ footer p,
 .project-links a {
   display: inline-flex;
   align-items: center;
+  gap: 0.3em;
   min-height: 44px;
 }
 .footer-links {

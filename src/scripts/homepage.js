@@ -29,7 +29,8 @@ tabs.forEach((tab, index) => {
   });
 });
 document.querySelectorAll("[data-copy]").forEach((button) => {
-  const label = button.textContent;
+  const labelEl = button.querySelector?.("[data-copy-label]") ?? button;
+  const label = labelEl.textContent;
   const ariaLabel = button.getAttribute("aria-label");
   let resetTimer;
   button.addEventListener("click", async () => {
@@ -38,11 +39,11 @@ document.querySelectorAll("[data-copy]").forEach((button) => {
     const status = document.getElementById("copy-status");
     try {
       await navigator.clipboard.writeText(target.textContent.trim());
-      button.textContent = "Copied!";
+      labelEl.textContent = "Copied!";
       button.removeAttribute("aria-label");
       status.textContent = "Copied to clipboard.";
       resetTimer = setTimeout(() => {
-        button.textContent = label;
+        labelEl.textContent = label;
         if (ariaLabel) {
           button.setAttribute("aria-label", ariaLabel);
         }
@@ -55,7 +56,7 @@ document.querySelectorAll("[data-copy]").forEach((button) => {
       selection.addRange(range);
       status.textContent =
         "Clipboard unavailable. Text selected; use your device’s copy command.";
-      button.textContent = "Select & copy";
+      labelEl.textContent = "Select & copy";
       button.removeAttribute("aria-label");
     }
   });

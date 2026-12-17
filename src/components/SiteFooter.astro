@@ -1,0 +1,33 @@
+---
+import ActionLink from "./ActionLink.astro";
+---
+
+<footer class="wrap">
+  <div>
+    <a class="wordmark" href="/" aria-label="Hevy MCP home">
+      hevy<span>/mcp</span>
+    </a>
+    <p>
+      Built by Christoph Kieslich. Open source under the MIT license.
+      <br />
+      Not an official Hevy product.
+    </p>
+  </div>
+  <div class="footer-links">
+    <ActionLink href="https://github.com/chrisdoc/hevy-mcp" showArrow>
+      GitHub project
+    </ActionLink>
+    <ActionLink href="https://www.npmjs.com/package/hevy-mcp" showArrow>
+      npm package
+    </ActionLink>
+    <ActionLink href="https://github.com/chrisdoc/hevy-mcp/issues" showArrow>
+      Report an issue
+    </ActionLink>
+    <ActionLink
+      href="https://github.com/chrisdoc/hevy-mcp/blob/main/LICENSE"
+      showArrow
+    >
+      MIT License
+    </ActionLink>
+  </div>
+</footer>

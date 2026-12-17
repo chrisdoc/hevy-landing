@@ -7,6 +7,7 @@ async function setupCopyHarness({
   label = "Copy",
   ariaLabel = "Copy hosted MCP URL",
   writeText = async () => {},
+  labelSpan = null,
 } = {}) {
   const timers = new Map();
   let nextTimer = 0;
@@ -18,6 +19,8 @@ async function setupCopyHarness({
   const button = {
     dataset: { copy: "payload" },
     textContent: label,
+    querySelector: (selector) =>
+      selector === "[data-copy-label]" ? labelSpan : null,
     getAttribute: (name) => attributes.get(name) ?? null,
     setAttribute: (name, value) => {
       attributes.set(name, String(value));
@@ -123,4 +126,36 @@ test("buttons without an initial aria-label stay without one after reset", async
   for (const callback of timers.values()) callback();
   assert.equal(button.textContent, "Copy");
   assert.equal(button.getAttribute("aria-label"), null);
+});
+
+test("copy buttons with [data-copy-label] update only the label span so hidden arrows stay intact", async () => {
+  let shouldFail = true;
+  const labelSpan = { textContent: "Copy prompt" };
+  const { button, copy, timers } = await setupCopyHarness({
+    label: "Copy prompt ↗",
+    ariaLabel: "Copy prompt for first question",
+    labelSpan,
+    writeText: async () => {
+      if (shouldFail) throw new Error("Clipboard denied");
+    },
+  });
+
+  await copy();
+  assert.equal(labelSpan.textContent, "Select & copy");
+  assert.equal(button.textContent, "Copy prompt ↗");
+  assert.equal(button.getAttribute("aria-label"), null);
+
+  shouldFail = false;
+  await copy();
+  assert.equal(labelSpan.textContent, "Copied!");
+  assert.equal(button.textContent, "Copy prompt ↗");
+  assert.equal(button.getAttribute("aria-label"), null);
+
+  for (const callback of timers.values()) callback();
+  assert.equal(labelSpan.textContent, "Copy prompt");
+  assert.equal(button.textContent, "Copy prompt ↗");
+  assert.equal(
+    button.getAttribute("aria-label"),
+    "Copy prompt for first question",
+  );
 });
