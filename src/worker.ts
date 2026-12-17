@@ -105,9 +105,27 @@ function withSecurityHeaders(response: Response): Response {
   });
 }
 
-function canRecord(request: CloudflareRequest): boolean {
-  const country = request.cf?.country;
-  return country != null && !consentRequiredCountries.has(country);
+const countryCodePattern = /^[A-Z]{2}$/;
+
+// Cloudflare sentinel codes that do not identify a known country:
+// XX = unknown geolocation, T1 = Tor exit node.
+const nonCountrySentinelCodes = new Set(["XX", "T1"]);
+
+export function canRecord(request: CloudflareRequest): boolean {
+  const rawCountry = request.cf?.country;
+  if (typeof rawCountry !== "string") {
+    return false;
+  }
+
+  const country = rawCountry.trim().toUpperCase();
+  if (!countryCodePattern.test(country)) {
+    return false;
+  }
+
+  return (
+    !nonCountrySentinelCodes.has(country) &&
+    !consentRequiredCountries.has(country)
+  );
 }
 
 function isHtmlContentType(contentType: string): boolean {
