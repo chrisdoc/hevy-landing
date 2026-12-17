@@ -5,6 +5,9 @@
   --lime: #d4fb76;
   --paper: #fff;
   --line: #dce1e6;
+  --control-border-light: #6b7a8c;
+  --control-border-dark: #7a8fa6;
+  --control-border-lime: #4b6621;
 }
 * {
   box-sizing: border-box;
@@ -71,9 +74,12 @@ summary:focus-visible {
   font-weight: 600;
 }
 .nav-cta {
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-border-light);
   border-radius: 5px;
   padding: 10px 16px;
+}
+.nav-cta:hover {
+  background: #f2f5f7;
 }
 .nav-cta span {
   margin-left: 18px;
@@ -509,7 +515,7 @@ summary:focus-visible {
   right: 13px;
   top: 13px;
   background: #2c3a4b;
-  border: 1px solid #566577;
+  border: 1px solid var(--control-border-dark);
   border-radius: 4px;
   color: white;
   font-size: 0.75rem;
@@ -540,11 +546,14 @@ summary:focus-visible {
 .copy-prompt {
   margin-left: auto;
   background: transparent;
-  border: 1px solid #859d56;
+  border: 1px solid var(--control-border-lime);
   padding: 9px 13px;
   border-radius: 4px;
   font-size: 0.8125rem;
   flex-shrink: 0;
+}
+.copy-prompt:hover {
+  background: #c4ed60;
 }
 .troubleshoot {
   font-size: 0.8125rem;
