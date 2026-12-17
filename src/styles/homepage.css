@@ -60,12 +60,22 @@ summary:focus-visible {
   font-weight: 400;
   color: #697382;
 }
+.nav .wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 24px;
+}
 .nav nav {
   display: flex;
   align-items: center;
   gap: 34px;
 }
 .nav nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 24px;
   text-decoration: none;
   font-size: 0.875rem;
   font-weight: 600;
@@ -657,19 +667,22 @@ footer p {
     width: calc(100% - 40px);
   }
   .nav {
-    padding-block: 21px;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding-block: 16px;
   }
   .wordmark {
     font-size: 1.5625rem;
   }
   .nav nav {
-    gap: 15px;
-  }
-  .nav nav > a:not(.nav-cta) {
-    display: none;
+    flex-wrap: wrap;
+    gap: 8px 10px;
   }
   .nav-cta {
-    padding: 8px 12px;
+    padding: 8px 10px;
+  }
+  .nav-cta span {
+    margin-left: 6px;
   }
   .hero {
     grid-template-columns: 1fr;

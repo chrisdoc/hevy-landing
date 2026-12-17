@@ -1,0 +1,22 @@
+---
+interface Props {
+  isHome?: boolean;
+}
+
+const { isHome = Astro.url.pathname === "/" } = Astro.props;
+const homeHref = isHome ? "#" : "/";
+const hashPrefix = isHome ? "" : "/";
+---
+
+<header class="wrap nav">
+  <a class="wordmark" href={homeHref} aria-label="Hevy MCP home">
+    hevy<span>/mcp</span>
+  </a>
+  <nav aria-label="Main navigation">
+    <a href={`${hashPrefix}#possibilities`}>What it does</a>
+    <a href={`${hashPrefix}#how`}>How it works</a>
+    <a class="nav-cta" href={`${hashPrefix}#setup`}>
+      Set up <span aria-hidden="true">↗</span>
+    </a>
+  </nav>
+</header>
