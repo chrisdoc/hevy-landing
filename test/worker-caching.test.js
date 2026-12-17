@@ -6,7 +6,7 @@ import { after, before, describe, test } from "node:test";
 import { unstable_startWorker } from "wrangler";
 import workerHandler from "../src/worker.ts";
 
-const RECORDER_MARKER = 'src="/recorder.js"';
+const RECORDER_MARKER = 'src="/recorder-loader.js"';
 
 function parseVaryTokens(varyHeader) {
   return (varyHeader ?? "")

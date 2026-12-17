@@ -4,11 +4,11 @@ import { access, readFile } from "node:fs/promises";
 import { test } from "node:test";
 
 const scriptTagRegex = /<script\b([^>]*)>/gi;
-const srcAttrRegex = /\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i;
+const srcAttrRegex = /(?<![-\w])src\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i;
 const integrityAttrRegex =
-  /\bintegrity\s*=\s*(?:"(sha(?:256|384|512)-[A-Za-z0-9+/]+=*)"|'(sha(?:256|384|512)-[A-Za-z0-9+/]+=*)'|(sha(?:256|384|512)-[A-Za-z0-9+/]+=*))/;
+  /(?<![-\w])integrity\s*=\s*(?:"(sha(?:256|384|512)-[A-Za-z0-9+/]+=*)"|'(sha(?:256|384|512)-[A-Za-z0-9+/]+=*)'|(sha(?:256|384|512)-[A-Za-z0-9+/]+=*))/;
 const crossoriginAttrRegex =
-  /\bcrossorigin(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?/i;
+  /(?<![-\w])crossorigin(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?/i;
 
 function extractScriptTags(html) {
   const tags = [];
@@ -94,16 +94,20 @@ class MockHTMLRewriter {
   }
 }
 
-test("worker injects pinned recorder script with matching SHA-384 integrity and crossorigin", async () => {
+test("worker injects pinned recorder loader script with matching SHA-384 integrity for both scripts and crossorigin", async () => {
   const previousRewriter = globalThis.HTMLRewriter;
   globalThis.HTMLRewriter = MockHTMLRewriter;
 
   try {
     const { default: worker } = await import("../src/worker.ts");
+    const loaderBytes = await readFile(
+      new URL("../public/recorder-loader.js", import.meta.url),
+    );
+    const expectedLoaderIntegrity = `sha384-${createHash("sha384").update(loaderBytes).digest("base64")}`;
     const recorderBytes = await readFile(
       new URL("../public/recorder.js", import.meta.url),
     );
-    const expectedIntegrity = `sha384-${createHash("sha384").update(recorderBytes).digest("base64")}`;
+    const expectedRecorderIntegrity = `sha384-${createHash("sha384").update(recorderBytes).digest("base64")}`;
 
     const baseHtml = "<!doctype html><html><body><h1>Hello</h1></body></html>";
     const env = {
@@ -122,14 +126,33 @@ test("worker injects pinned recorder script with matching SHA-384 integrity and 
     const allowedHtml = await allowedResponse.text();
 
     const tags = assertExternalScriptsHaveSri(allowedHtml, "worker GET / (US)");
-    const recorderTag = tags.find((tag) => tag.src === "/recorder.js");
-    assert.ok(recorderTag, "expected worker to inject /recorder.js for US");
-    assert.equal(recorderTag.integrity, expectedIntegrity);
-    assert.equal(recorderTag.hasCrossorigin, true);
+    const loaderTag = tags.find((tag) => tag.src === "/recorder-loader.js");
+    assert.ok(
+      loaderTag,
+      "expected worker to inject /recorder-loader.js for US",
+    );
+    assert.equal(
+      tags.find((tag) => tag.src === "/recorder.js"),
+      undefined,
+      "worker must not eagerly inject /recorder.js directly",
+    );
+    assert.equal(loaderTag.integrity, expectedLoaderIntegrity);
+    assert.equal(loaderTag.hasCrossorigin, true);
+    assert.match(loaderTag.attrs, /\basync\b/);
+    assert.match(loaderTag.attrs, /\bcrossorigin="anonymous"/);
     assert.match(
-      recorderTag.attrs,
+      loaderTag.attrs,
       /\bdata-host-url="https:\/\/a\.chrisdoc\.dev"/,
     );
+    assert.match(
+      loaderTag.attrs,
+      /\bdata-website-id="d71bbc62-a277-4668-943c-3b1f23985f9f"/,
+    );
+    assert.match(loaderTag.attrs, /\bdata-recorder-src="\/recorder\.js"/);
+    const recorderIntegrityMatch = loaderTag.attrs.match(
+      /\bdata-recorder-integrity="([^"]+)"/,
+    );
+    assert.equal(recorderIntegrityMatch?.[1], expectedRecorderIntegrity);
 
     const euRequest = new Request("https://hevy-mcp.dev/");
     euRequest.cf = { country: "DE" };

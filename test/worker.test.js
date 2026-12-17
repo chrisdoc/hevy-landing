@@ -123,11 +123,14 @@ test("applies security headers and injects recorder script for HTML responses wh
   const body = await response.text();
 
   assert.equal(capturedSelector, "body");
-  assert.match(appendedContent, /src="\/recorder\.js"/);
-  assert.match(appendedContent, /integrity="sha384-/);
+  assert.match(appendedContent, /\basync\b/);
+  assert.match(appendedContent, /src="\/recorder-loader\.js"/);
+  assert.match(appendedContent, /data-recorder-src="\/recorder\.js"/);
+  assert.match(appendedContent, /data-recorder-integrity="sha384-/);
+  assert.match(appendedContent, /\bintegrity="sha384-/);
   assert.match(appendedContent, /crossorigin="anonymous"/);
   assert.deepEqual(appendedOptions, { html: true });
-  assert.match(body, /src="\/recorder\.js"/);
+  assert.match(body, /src="\/recorder-loader\.js"/);
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("cache-control"), "private, no-store");
   assert.equal(response.headers.get("etag"), null);
