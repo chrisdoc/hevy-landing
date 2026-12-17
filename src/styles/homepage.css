@@ -435,16 +435,18 @@ summary:focus-visible {
 }
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   padding-inline: 18px;
-  gap: 8px;
+  gap: 0 8px;
   border-bottom: 1px solid var(--line);
-  overflow-x: auto;
 }
 .tabs button {
   border: 0;
   background: none;
   padding: 16px 10px;
-  white-space: nowrap;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: break-word;
   color: var(--muted);
   font-size: 0.875rem;
   border-bottom: 3px solid transparent;
@@ -764,7 +766,7 @@ footer p {
   }
   .tabs {
     padding-inline: 8px;
-    gap: 4px;
+    gap: 0 4px;
   }
   .panel {
     padding: 24px 18px;
