@@ -26,10 +26,11 @@ type ExportedHandler<TEnv> = {
   fetch(request: CloudflareRequest, env: TEnv): Response | Promise<Response>;
 };
 
-// Served from pinned first-party static asset public/recorder.js so browsers
-// never load unverified remote code (a.chrisdoc.dev also omits CORS headers).
+// Served from pinned first-party static assets so browsers never load
+// unverified remote code (a.chrisdoc.dev also omits CORS headers), while
+// deferring the full recorder.js bundle until after window load and idle.
 const recorderScript =
-  '<script defer src="/recorder.js" data-host-url="https://a.chrisdoc.dev" data-website-id="d71bbc62-a277-4668-943c-3b1f23985f9f" integrity="sha384-5g30hWSxsuGkRFIwZI/UlpDESuSxCXWRiSnYzORT6HR8SC3GA8KyAC7zaL+rhRCb" crossorigin="anonymous"></script>';
+  '<script async src="/recorder-loader.js" data-host-url="https://a.chrisdoc.dev" data-website-id="d71bbc62-a277-4668-943c-3b1f23985f9f" data-recorder-src="/recorder.js" data-recorder-integrity="sha384-5g30hWSxsuGkRFIwZI/UlpDESuSxCXWRiSnYzORT6HR8SC3GA8KyAC7zaL+rhRCb" integrity="sha384-OLeKLhHBNvpVIQ6bwwk04eCjceBtGqt7kjUwGNEinJMDyOczHU01ka/YGGYlSINk" crossorigin="anonymous"></script>';
 
 // Keep replay and heatmap collection disabled for EU/EEA, UK, Switzerland, and
 // requests without a country signal. Those visitors can be handled by a
