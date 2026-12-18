@@ -1,12 +1,27 @@
 import assert from "node:assert/strict";
-import { access, mkdtemp, rm, writeFile } from "node:fs/promises";
+import {
+  access,
+  copyFile,
+  mkdtemp,
+  readdir,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative, sep } from "node:path";
 import { after, before, describe, test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { unstable_startWorker } from "wrangler";
 import workerHandler from "../src/worker.ts";
 
+const rootDir = fileURLToPath(new URL("..", import.meta.url));
+const distDir = join(rootDir, "dist");
 const RECORDER_MARKER = 'src="/recorder.js"';
+const CLOUDFLARE_CONTROL_FILES = new Set([
+  "/_headers",
+  "/_redirects",
+  "/.assetsignore",
+]);
 
 function parseVaryTokens(varyHeader) {
   return (varyHeader ?? "")
@@ -41,6 +56,21 @@ async function hasBuiltDist() {
   }
 }
 
+async function listFilesRecursive(dir, baseDir = dir) {
+  const entries = await readdir(dir, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    const fullPath = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...(await listFilesRecursive(fullPath, baseDir)));
+    } else if (entry.isFile()) {
+      const relativePath = relative(baseDir, fullPath).split(sep).join("/");
+      files.push(`/${relativePath}`);
+    }
+  }
+  return files.sort();
+}
+
 describe("worker geo HTML cache isolation", () => {
   let worker;
   let tempAssetsDir;
@@ -63,6 +93,10 @@ describe("worker geo HTML cache isolation", () => {
     await writeFile(
       join(tempAssetsDir, "robots.txt"),
       "User-agent: *\nAllow: /\n",
+    );
+    await copyFile(
+      join(rootDir, "public", "_headers"),
+      join(tempAssetsDir, "_headers"),
     );
 
     worker = await unstable_startWorker({
@@ -192,6 +226,107 @@ describe("worker geo HTML cache isolation", () => {
       },
     );
     assert.equal(resRobotsRevalidate.status, 304);
+  });
+
+  test("applies long-lived Cache-Control headers to static assets while keeping crawler revalidation", async (t) => {
+    if (!(await hasBuiltDist())) {
+      t.skip("requires built dist/ assets");
+      return;
+    }
+
+    await assert.doesNotReject(
+      access(join(distDir, "_headers")),
+      "expected dist/_headers to be copied from public/_headers",
+    );
+
+    const distPaths = await listFilesRecursive(distDir);
+    const staticAssetPaths = distPaths.filter(
+      (assetPath) =>
+        !assetPath.endsWith(".html") &&
+        !CLOUDFLARE_CONTROL_FILES.has(assetPath),
+    );
+
+    const astroAssets = staticAssetPaths.filter((p) =>
+      p.startsWith("/_astro/"),
+    );
+    const demoAssets = staticAssetPaths.filter((p) => p.startsWith("/demo/"));
+    const rootCachedAssets = [
+      "/recorder.js",
+      "/favicon.svg",
+      "/og-card.png",
+      "/og-card.svg",
+    ];
+
+    assert.ok(astroAssets.length > 0, "expected built /_astro/* assets");
+    assert.ok(demoAssets.length > 0, "expected /demo/* assets");
+
+    for (const assetPath of astroAssets) {
+      const res = await worker.fetch(`http://hevy-mcp.dev${assetPath}`);
+      await res.arrayBuffer();
+      assert.equal(res.status, 200, `${assetPath}: expected 200`);
+      assert.equal(
+        res.headers.get("cache-control"),
+        "public, max-age=31536000, immutable",
+        `${assetPath}: expected immutable 1-year Cache-Control`,
+      );
+    }
+
+    for (const assetPath of rootCachedAssets) {
+      assert.ok(
+        staticAssetPaths.includes(assetPath),
+        `expected ${assetPath} in dist/`,
+      );
+      const res = await worker.fetch(`http://hevy-mcp.dev${assetPath}`);
+      await res.arrayBuffer();
+      assert.equal(res.status, 200, `${assetPath}: expected 200`);
+      const cacheControl = res.headers.get("cache-control") ?? "";
+      assert.equal(
+        cacheControl,
+        "public, max-age=86400, stale-while-revalidate=604800",
+        `${assetPath}: expected 1-day Cache-Control with stale-while-revalidate`,
+      );
+      assert.match(cacheControl, /\bpublic\b/i);
+      assert.doesNotMatch(cacheControl, /\bmax-age=0\b/i);
+    }
+
+    for (const assetPath of demoAssets) {
+      const res = await worker.fetch(`http://hevy-mcp.dev${assetPath}`);
+      await res.arrayBuffer();
+      assert.equal(res.status, 200, `${assetPath}: expected 200`);
+      const cacheControl = res.headers.get("cache-control") ?? "";
+      assert.equal(
+        cacheControl,
+        "public, max-age=604800, stale-while-revalidate=2592000",
+        `${assetPath}: expected 7-day Cache-Control with stale-while-revalidate`,
+      );
+      assert.match(cacheControl, /\bpublic\b/i);
+      assert.doesNotMatch(cacheControl, /\bmax-age=0\b/i);
+    }
+
+    // Only crawler files (/robots.txt and /sitemap*.xml) should keep max-age=0.
+    const maxAgeZeroAssets = [];
+    for (const assetPath of staticAssetPaths) {
+      const res = await worker.fetch(`http://hevy-mcp.dev${assetPath}`);
+      await res.arrayBuffer();
+      const cacheControl = res.headers.get("cache-control") ?? "";
+      if (/\bmax-age=0\b/i.test(cacheControl)) {
+        maxAgeZeroAssets.push(assetPath);
+      }
+    }
+
+    assert.deepEqual(
+      maxAgeZeroAssets,
+      ["/robots.txt", "/sitemap-0.xml", "/sitemap-index.xml"],
+      "only crawler files should retain max-age=0",
+    );
+
+    const resHeadersFile = await worker.fetch("http://hevy-mcp.dev/_headers");
+    await resHeadersFile.text();
+    assert.equal(
+      resHeadersFile.status,
+      404,
+      "/_headers control file must not be served publicly",
+    );
   });
 
   test("preserves existing Vary tokens without duplicating CF-IPCountry", async () => {
