@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { access, readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { MockHTMLRewriter } from "./helpers/mock-html-rewriter.js";
 
 const scriptTagRegex = /<script\b([^>]*)>/gi;
 const srcAttrRegex = /(?<![-\w])src\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i;
@@ -56,49 +57,6 @@ function assertExternalScriptsHaveSri(html, sourceName) {
     );
   }
   return tags;
-}
-
-class MockHTMLRewriter {
-  #handlers = [];
-
-  on(selector, handler) {
-    this.#handlers.push({ selector, handler });
-    return this;
-  }
-
-  transform(response) {
-    const handlers = this.#handlers;
-    const headers = new Headers(response.headers);
-    const bodyPromise = response.text().then((html) => {
-      let result = html;
-      for (const { selector, handler } of handlers) {
-        if (selector === "body") {
-          const appended = [];
-          handler.element({
-            append(content) {
-              appended.push(content);
-            },
-          });
-          result = result.replace("</body>", `${appended.join("")}</body>`);
-        }
-      }
-      return result;
-    });
-
-    const stream = new ReadableStream({
-      async start(controller) {
-        const html = await bodyPromise;
-        controller.enqueue(new TextEncoder().encode(html));
-        controller.close();
-      },
-    });
-
-    return new Response(stream, {
-      headers,
-      status: response.status,
-      statusText: response.statusText,
-    });
-  }
 }
 
 test("worker injects pinned recorder loader script with matching SHA-384 integrity for both scripts and crossorigin", async () => {
