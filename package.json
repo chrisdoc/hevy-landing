@@ -10,6 +10,7 @@
     "check": "astro check",
     "test": "node --test",
     "format": "prettier --plugin prettier-plugin-astro --write src test astro.config.mjs package.json tsconfig.json wrangler.jsonc",
+    "format:check": "prettier --plugin prettier-plugin-astro --check src test astro.config.mjs package.json tsconfig.json wrangler.jsonc",
     "deploy": "npm run build && wrangler deploy",
     "deploy:dry-run": "npm run build && wrangler deploy --dry-run --outdir .wrangler/dry-run"
   },
