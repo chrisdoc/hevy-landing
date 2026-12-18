@@ -183,9 +183,10 @@ test("rendered dist/index.html has integrity and crossorigin on every external s
     exists = false;
   }
 
-  if (!exists) {
-    return;
-  }
+  assert.ok(
+    exists,
+    'Missing dist/index.html. Run "npm run pretest" or "npm test" to build dist/ first.',
+  );
 
   const html = await readFile(distIndexUrl, "utf8");
   const tags = assertExternalScriptsHaveSri(html, "dist/index.html");
