@@ -12,7 +12,7 @@ import { join, relative, sep } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { unstable_startWorker } from "wrangler";
-import workerHandler from "../src/worker.ts";
+import workerHandler, { securityHeaders } from "../src/worker.ts";
 
 const rootDir = fileURLToPath(new URL("..", import.meta.url));
 const distDir = join(rootDir, "dist");
@@ -327,6 +327,33 @@ describe("worker geo HTML cache isolation", () => {
       404,
       "/_headers control file must not be served publicly",
     );
+  });
+
+  test("applies all 6 security headers to bypassed static assets and wildcard 404 paths", async () => {
+    const paths = [
+      "/_astro/security-header-check",
+      "/demo/security-header-check",
+      "/og-card.svg",
+      "/recorder.js",
+      "/sitemap-index.xml",
+      "/robots.txt",
+      "/favicon.svg",
+    ];
+
+    for (const assetPath of paths) {
+      const response = await worker.fetch(`http://hevy-mcp.dev${assetPath}`, {
+        cf: { country: "DE" },
+      });
+      await response.text();
+
+      for (const [name, expectedValue] of Object.entries(securityHeaders)) {
+        assert.equal(
+          response.headers.get(name),
+          expectedValue,
+          `GET ${assetPath}: expected ${name} to match src/worker.ts securityHeaders`,
+        );
+      }
+    }
   });
 
   test("preserves existing Vary tokens without duplicating CF-IPCountry", async () => {
