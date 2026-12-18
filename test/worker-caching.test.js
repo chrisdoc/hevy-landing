@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { access, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { execFileSync } from "node:child_process";
+import { access } from "node:fs/promises";
 import { after, before, describe, test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { unstable_startWorker } from "wrangler";
-import workerHandler from "../src/worker.ts";
+import workerHandler, { securityHeaders } from "../src/worker.ts";
 
+const rootDir = fileURLToPath(new URL("..", import.meta.url));
 const RECORDER_MARKER = 'src="/recorder.js"';
 
 function parseVaryTokens(varyHeader) {
@@ -35,53 +36,40 @@ function assertHtmlCacheIsolation(response, label) {
 async function hasBuiltDist() {
   try {
     await access(new URL("../dist/index.html", import.meta.url));
+    await access(new URL("../dist/_headers", import.meta.url));
     return true;
   } catch {
     return false;
   }
 }
 
+function ensureBuiltDist() {
+  execFileSync("npm", ["run", "build"], {
+    cwd: rootDir,
+    env: {
+      ...process.env,
+      PUBLIC_UMAMI_SCRIPT_URL:
+        process.env.PUBLIC_UMAMI_SCRIPT_URL ??
+        "https://analytics.example/script.js",
+      PUBLIC_UMAMI_WEBSITE_ID:
+        process.env.PUBLIC_UMAMI_WEBSITE_ID ?? "test-site-id",
+    },
+    stdio: "pipe",
+  });
+}
+
 describe("worker geo HTML cache isolation", () => {
   let worker;
-  let tempAssetsDir;
 
   before(async () => {
-    if (await hasBuiltDist()) {
-      worker = await unstable_startWorker({ config: "wrangler.jsonc" });
-      return;
+    if (!(await hasBuiltDist())) {
+      ensureBuiltDist();
     }
-
-    tempAssetsDir = await mkdtemp(join(tmpdir(), "hevy-landing-assets-"));
-    await writeFile(
-      join(tempAssetsDir, "index.html"),
-      "<!doctype html><html><body><h1>Hevy MCP</h1></body></html>",
-    );
-    await writeFile(
-      join(tempAssetsDir, "404.html"),
-      "<!doctype html><html><body><h1>Not Found</h1></body></html>",
-    );
-    await writeFile(
-      join(tempAssetsDir, "robots.txt"),
-      "User-agent: *\nAllow: /\n",
-    );
-
-    worker = await unstable_startWorker({
-      entrypoint: "src/worker.ts",
-      compatibilityDate: "2026-07-20",
-      assets: {
-        directory: tempAssetsDir,
-        binding: "ASSETS",
-        run_worker_first: true,
-        not_found_handling: "404-page",
-      },
-    });
+    worker = await unstable_startWorker({ config: "wrangler.jsonc" });
   });
 
   after(async () => {
     await worker?.dispose();
-    if (tempAssetsDir) {
-      await rm(tempAssetsDir, { recursive: true, force: true });
-    }
   });
 
   test("isolates US and DE HTML responses and prevents cross-country 304 revalidation", async () => {
@@ -192,6 +180,33 @@ describe("worker geo HTML cache isolation", () => {
       },
     );
     assert.equal(resRobotsRevalidate.status, 304);
+  });
+
+  test("applies all 6 security headers to bypassed static assets and wildcard 404 paths", async () => {
+    const paths = [
+      "/_astro/security-header-check",
+      "/demo/security-header-check",
+      "/og-card.svg",
+      "/recorder.js",
+      "/sitemap-index.xml",
+      "/robots.txt",
+      "/favicon.svg",
+    ];
+
+    for (const assetPath of paths) {
+      const response = await worker.fetch(`http://hevy-mcp.dev${assetPath}`, {
+        cf: { country: "DE" },
+      });
+      await response.text();
+
+      for (const [name, expectedValue] of Object.entries(securityHeaders)) {
+        assert.equal(
+          response.headers.get(name),
+          expectedValue,
+          `GET ${assetPath}: expected ${name} to match src/worker.ts securityHeaders`,
+        );
+      }
+    }
   });
 
   test("preserves existing Vary tokens without duplicating CF-IPCountry", async () => {
