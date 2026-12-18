@@ -22,6 +22,9 @@ function createElementNode(tagName, attributes = {}, children = []) {
     get textContent() {
       return this.childNodes.map((child) => child.textContent).join("");
     },
+    set textContent(value) {
+      this.childNodes = [createTextNode(String(value))];
+    },
     getAttribute(name) {
       return attrs.get(name) ?? null;
     },
@@ -70,6 +73,16 @@ function createMockButton({
     },
     set textContent(value) {
       nodes = [createTextNode(String(value))];
+    },
+    querySelector(selector) {
+      if (selector !== "[data-copy-label]") return null;
+      return (
+        nodes.find(
+          (node) =>
+            node.nodeType === 1 &&
+            node.getAttribute("data-copy-label") !== null,
+        ) ?? null
+      );
     },
     replaceChildren(...nextNodes) {
       nodes = nextNodes.map((node) =>
@@ -472,4 +485,47 @@ test("falls back to setTimeout when requestAnimationFrame is unavailable", async
 
   flushTimers(1800);
   assert.equal(status.textContent, "");
+});
+
+test("copy buttons with [data-copy-label] update only the label span so hidden arrows stay intact", async () => {
+  let shouldFail = true;
+  const labelSpan = createElementNode("span", { "data-copy-label": "" }, [
+    createTextNode("Copy prompt"),
+  ]);
+  const arrowSpan = createElementNode("span", { "aria-hidden": "true" }, [
+    createTextNode("↗"),
+  ]);
+  const { button, copy, flushFrames, flushTimers } = await setupCopyHarness({
+    buttons: [
+      {
+        targetId: "first-prompt",
+        childNodes: [labelSpan, createTextNode(" "), arrowSpan],
+        ariaLabel: "Copy prompt for first question",
+      },
+    ],
+    targets: [["first-prompt", "prompt"]],
+    writeText: async () => {
+      if (shouldFail) throw new Error("Clipboard denied");
+    },
+  });
+
+  await copy();
+  assert.equal(button.textContent, "Select & copy ↗");
+  assert.equal(button.getAttribute("aria-label"), null);
+
+  shouldFail = false;
+  await copy();
+  assert.equal(button.textContent, "Copied! ↗");
+
+  flushFrames();
+  flushTimers(1800);
+  assert.equal(button.textContent, "Copy prompt ↗");
+  assert.equal(button.childNodes[2].getAttribute("aria-hidden"), "true");
+  assert.equal(
+    button.getAttribute("aria-label"),
+    "Copy prompt for first question",
+  );
+
+  await copy();
+  assert.equal(button.textContent, "Copied! ↗");
 });

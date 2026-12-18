@@ -1,6 +1,9 @@
 ---
 import "../styles/fonts.css";
 import "../styles/homepage.css";
+import ActionLink from "../components/ActionLink.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
 const title = "Hevy MCP — Connect Your AI Assistant to Hevy";
@@ -9,18 +12,7 @@ const description =
 ---
 
 <BaseLayout {title} {description}>
-  <header class="wrap nav">
-    <a class="wordmark" href="#" aria-label="Hevy MCP home">
-      hevy<span>/mcp</span>
-    </a>
-    <nav aria-label="Main navigation">
-      <a href="#possibilities">What it does</a>
-      <a href="#how">How it works</a>
-      <a class="nav-cta" href="#setup">
-        Set up <span aria-hidden="true">↗</span>
-      </a>
-    </nav>
-  </header>
+  <SiteHeader />
   <main id="main-content">
     <section class="hero wrap">
       <div class="hero-copy">
@@ -36,16 +28,24 @@ const description =
           account. Ask about past workouts, create routines, or update your log.
         </p>
         <div class="actions">
-          <a class="button lime" href="#setup">
-            Set up Hevy MCP <span aria-hidden="true">↗</span>
-          </a>
+          <ActionLink class="button lime" href="#setup" showArrow>
+            Set up Hevy MCP
+          </ActionLink>
           <span class="project-links">
-            <a class="text-link" href="https://github.com/chrisdoc/hevy-mcp">
-              GitHub project ↗
-            </a>
-            <a class="text-link" href="https://www.npmjs.com/package/hevy-mcp">
-              npm package ↗
-            </a>
+            <ActionLink
+              class="text-link"
+              href="https://github.com/chrisdoc/hevy-mcp"
+              showArrow
+            >
+              GitHub project
+            </ActionLink>
+            <ActionLink
+              class="text-link"
+              href="https://www.npmjs.com/package/hevy-mcp"
+              showArrow
+            >
+              npm package
+            </ActionLink>
           </span>
         </div>
         <p class="fine">Open source · Hevy PRO API key required</p>
@@ -131,12 +131,13 @@ const description =
           </blockquote>
         </article>
       </div>
-      <a
+      <ActionLink
         class="text-link dark-link"
         href="https://github.com/chrisdoc/hevy-mcp#tools"
+        showArrow
       >
-        See all 22 tools on GitHub ↗
-      </a>
+        See all 22 tools on GitHub
+      </ActionLink>
     </section>
     <section class="how-section" id="how" aria-labelledby="how-title">
       <div class="wrap how-layout">
@@ -207,9 +208,13 @@ const description =
             </p>
           </blockquote>
           <figcaption>
-            <a href="https://www.reddit.com/r/Hevy/comments/1v65sdv/comment/ozonqz1/">
-              u/peterbold <span>on Reddit ↗</span>
-            </a>
+            <ActionLink
+              href="https://www.reddit.com/r/Hevy/comments/1v65sdv/comment/ozonqz1/"
+              meta="on Reddit"
+              showArrow
+            >
+              u/peterbold
+            </ActionLink>
           </figcaption>
         </figure>
         <figure>
@@ -217,9 +222,13 @@ const description =
             <p>“Have been using this one for weeks, it's pretty decent”</p>
           </blockquote>
           <figcaption>
-            <a href="https://www.reddit.com/r/Hevy/comments/1swircs/comment/oigyfrg/">
-              u/drkostas7 <span>on Reddit ↗</span>
-            </a>
+            <ActionLink
+              href="https://www.reddit.com/r/Hevy/comments/1swircs/comment/oigyfrg/"
+              meta="on Reddit"
+              showArrow
+            >
+              u/drkostas7
+            </ActionLink>
           </figcaption>
           <p class="quote-context">Replying to a link to chrisdoc/hevy-mcp.</p>
         </figure>
@@ -232,9 +241,13 @@ const description =
             </p>
           </blockquote>
           <figcaption>
-            <a href="https://www.reddit.com/r/Hevy/comments/1v65sdv/comment/ozoeo3v/">
-              u/StrobeWafel_404 <span>on Reddit ↗</span>
-            </a>
+            <ActionLink
+              href="https://www.reddit.com/r/Hevy/comments/1v65sdv/comment/ozoeo3v/"
+              meta="on Reddit"
+              showArrow
+            >
+              u/StrobeWafel_404
+            </ActionLink>
           </figcaption>
           <p class="quote-context">
             The full comment also raises concerns about telemetry, self-hosting,
@@ -249,9 +262,13 @@ const description =
             </p>
           </blockquote>
           <figcaption>
-            <a href="https://www.reddit.com/r/Hevy/comments/1mq8tyi/comment/n99fo25/">
-              u/asyba <span>on Reddit ↗</span>
-            </a>
+            <ActionLink
+              href="https://www.reddit.com/r/Hevy/comments/1mq8tyi/comment/n99fo25/"
+              meta="on Reddit"
+              showArrow
+            >
+              u/asyba
+            </ActionLink>
           </figcaption>
           <p class="quote-context">
             Posted in a discussion about problems with an earlier ChatGPT
@@ -268,9 +285,13 @@ const description =
             </p>
           </blockquote>
           <figcaption>
-            <a href="https://www.reddit.com/r/Hevy/comments/1uebtde/comment/otjdnbc/">
-              u/finik21 <span>on Reddit ↗</span>
-            </a>
+            <ActionLink
+              href="https://www.reddit.com/r/Hevy/comments/1uebtde/comment/otjdnbc/"
+              meta="on Reddit"
+              showArrow
+            >
+              u/finik21
+            </ActionLink>
           </figcaption>
           <p class="quote-context">
             Describing Claude Code’s selection. The commenter went on to use it
@@ -282,9 +303,13 @@ const description =
             <p>“Nice work dude, this is awesome!”</p>
           </blockquote>
           <figcaption>
-            <a href="https://www.reddit.com/r/Hevy/comments/1jl0h9c/comment/mk2l09l/">
-              u/twas252 <span>on Reddit ↗</span>
-            </a>
+            <ActionLink
+              href="https://www.reddit.com/r/Hevy/comments/1jl0h9c/comment/mk2l09l/"
+              meta="on Reddit"
+              showArrow
+            >
+              u/twas252
+            </ActionLink>
           </figcaption>
           <p class="quote-context">A reaction to the project announcement.</p>
         </figure>
@@ -306,9 +331,9 @@ const description =
           <p>
             API access requires a <strong>Hevy PRO subscription</strong>. Create
             your key in{" "}
-            <a href="https://hevy.com/settings?developer">
-              Hevy’s API settings ↗
-            </a>{" "}
+            <ActionLink href="https://hevy.com/settings?developer" showArrow>
+              Hevy’s API settings
+            </ActionLink>{" "}
             and keep it secure. You’ll enter it during setup, not on this
             website.
           </p>
@@ -500,9 +525,12 @@ codex mcp add hevy \
             private, and restart your client. Cursor uses{" "}
             <code>~/.cursor/mcp.json</code>.
           </p>
-          <a href="https://github.com/chrisdoc/hevy-mcp#run-locally-instead">
-            See file locations and setup options for Bun and Docker ↗
-          </a>
+          <ActionLink
+            href="https://github.com/chrisdoc/hevy-mcp#run-locally-instead"
+            showArrow
+          >
+            See file locations and setup options for Bun and Docker
+          </ActionLink>
         </div>
       </div>
       <div class="first-question">
@@ -519,16 +547,20 @@ codex mcp add hevy \
           data-copy-label="Prompt for first question"
           aria-label="Copy prompt for first question"
         >
-          Copy prompt <span aria-hidden="true">↗</span>
+          <span data-copy-label>Copy prompt</span>{" "}
+          <span aria-hidden="true">↗</span>
         </button>
       </div>
       <p class="troubleshoot">
         If the connection fails, check that your API key is correct and that
         your client supports the setup method you chose. Try restarting the
         client after saving its settings.{" "}
-        <a href="https://github.com/chrisdoc/hevy-mcp#quick-start">
-          Read the setup docs ↗
-        </a>
+        <ActionLink
+          href="https://github.com/chrisdoc/hevy-mcp#quick-start"
+          showArrow
+        >
+          Read the setup docs
+        </ActionLink>
       </p>
     </section>
     <section class="privacy wrap">
@@ -549,34 +581,16 @@ codex mcp add hevy \
           in the privacy policy below. If you run Hevy MCP locally, requests go
           from your computer to Hevy.
         </p>
-        <a href="https://github.com/chrisdoc/hevy-mcp/blob/main/docs/privacy-policy.md">
-          Read the privacy policy ↗
-        </a>
+        <ActionLink
+          href="https://github.com/chrisdoc/hevy-mcp/blob/main/docs/privacy-policy.md"
+          showArrow
+        >
+          Read the privacy policy
+        </ActionLink>
       </div>
     </section>
   </main>
-  <footer class="wrap">
-    <div>
-      <a class="wordmark" href="#">
-        hevy<span>/mcp</span>
-      </a>
-      <p>
-        Built by Christoph Kieslich. Open source under the MIT license.
-        <br />
-        Not an official Hevy product.
-      </p>
-    </div>
-    <div class="footer-links">
-      <a href="https://github.com/chrisdoc/hevy-mcp">GitHub project ↗</a>
-      <a href="https://www.npmjs.com/package/hevy-mcp">npm package ↗</a>
-      <a href="https://github.com/chrisdoc/hevy-mcp/issues">
-        Report an issue ↗
-      </a>
-      <a href="https://github.com/chrisdoc/hevy-mcp/blob/main/LICENSE">
-        MIT License ↗
-      </a>
-    </div>
-  </footer>
+  <SiteFooter />
   <div id="copy-status" class="sr-only" role="status" aria-live="polite"></div>
 
   <script src="../scripts/homepage.js"></script>

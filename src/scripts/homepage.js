@@ -86,6 +86,8 @@ document.querySelectorAll("[data-copy]").forEach((button) => {
     ? Array.from(button.childNodes, (node) => node.cloneNode(true))
     : null;
   const initialText = button.textContent;
+  const getLabelEl = () =>
+    button.querySelector?.("[data-copy-label]") ?? button;
   const ariaLabel = button.getAttribute("aria-label");
   const copyItemLabel = getCopyItemLabel(button, ariaLabel);
   let resetTimer;
@@ -116,7 +118,7 @@ document.querySelectorAll("[data-copy]").forEach((button) => {
     const target = document.getElementById(button.dataset.copy);
     try {
       await navigator.clipboard.writeText(target.textContent.trim());
-      button.textContent = "Copied!";
+      getLabelEl().textContent = "Copied!";
       button.removeAttribute("aria-label");
       announceCopyStatus(
         copyItemLabel
@@ -130,7 +132,7 @@ document.querySelectorAll("[data-copy]").forEach((button) => {
       range.selectNodeContents(target);
       selection.removeAllRanges();
       selection.addRange(range);
-      button.textContent = "Select & copy";
+      getLabelEl().textContent = "Select & copy";
       button.removeAttribute("aria-label");
       announceCopyStatus(
         "Clipboard unavailable. Text selected; use your device’s copy command.",
