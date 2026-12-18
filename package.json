@@ -10,10 +10,14 @@
     "check": "astro check",
     "pretest": "node scripts/pretest-build.mjs",
     "test": "node --test",
-    "format": "prettier --plugin prettier-plugin-astro --write src test astro.config.mjs package.json tsconfig.json wrangler.jsonc",
-    "format:check": "prettier --plugin prettier-plugin-astro --check src test astro.config.mjs package.json tsconfig.json wrangler.jsonc",
+    "format": "prettier --write src test astro.config.mjs package.json tsconfig.json wrangler.jsonc",
+    "format:check": "prettier --check src test astro.config.mjs package.json tsconfig.json wrangler.jsonc",
+    "prepare": "husky",
     "deploy": "npm run build && wrangler deploy",
     "deploy:dry-run": "npm run build && wrangler deploy --dry-run --outdir .wrangler/dry-run"
+  },
+  "lint-staged": {
+    "*.{astro,ts,js,mjs,css,json,jsonc}": "prettier --check"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
@@ -23,6 +27,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.2",
     "typescript": "6.0.3",
