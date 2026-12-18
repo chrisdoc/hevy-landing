@@ -44,9 +44,9 @@ test("homepage.css keeps .demo-note in normal document flow and allows .hero-dem
     "utf8",
   );
 
-  const demoNoteBlocks = [
-    ...css.matchAll(/\.demo-note\s*\{([^}]*)\}/g),
-  ].map((match) => match[1]);
+  const demoNoteBlocks = [...css.matchAll(/\.demo-note\s*\{([^}]*)\}/g)].map(
+    (match) => match[1],
+  );
 
   assert.ok(demoNoteBlocks.length > 0, "expected .demo-note rule in CSS");
 
@@ -81,10 +81,8 @@ test("homepage.css hides .skip-link with transform instead of a fixed negative p
     "utf8",
   );
 
-  const skipRuleMatch = css.match(
-    /\.skip,\s*\.skip-link\s*\{([^}]*)\}/s,
-  );
-  assert.ok(skipRuleMatch, "expected .skip, .skip-link rule in homepage.css");
+  const skipRuleMatch = css.match(/(?:^|\n)\.skip-link\s*\{([^}]*)\}/s);
+  assert.ok(skipRuleMatch, "expected .skip-link rule in homepage.css");
 
   const skipRule = skipRuleMatch[1];
   assert.doesNotMatch(
@@ -100,11 +98,11 @@ test("homepage.css hides .skip-link with transform instead of a fixed negative p
   );
 
   const skipFocusMatch = css.match(
-    /\.skip:focus,\s*\.skip:focus-visible,\s*\.skip-link:focus,\s*\.skip-link:focus-visible\s*\{([^}]*)\}/s,
+    /\.skip-link:focus,\s*\.skip-link:focus-visible\s*\{([^}]*)\}/s,
   );
   assert.ok(
     skipFocusMatch,
-    "expected :focus and :focus-visible reveal rule for .skip and .skip-link",
+    "expected :focus and :focus-visible reveal rule for .skip-link",
   );
 
   const skipFocusRule = skipFocusMatch[1];

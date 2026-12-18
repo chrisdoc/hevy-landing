@@ -10,9 +10,12 @@ const integrityAttrRegex =
   /(?<![-\w])integrity\s*=\s*(?:"(sha(?:256|384|512)-[A-Za-z0-9+/]+=*)"|'(sha(?:256|384|512)-[A-Za-z0-9+/]+=*)'|(sha(?:256|384|512)-[A-Za-z0-9+/]+=*))/;
 const crossoriginAttrRegex =
   /(?<![-\w])crossorigin(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?/i;
-const deferAttrRegex = /(?<![-\w])defer(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?/i;
-const asyncAttrRegex = /(?<![-\w])async(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?/i;
-const moduleTypeRegex = /(?<![-\w])type\s*=\s*(?:"module"|'module'|module(?=\s|$))/i;
+const deferAttrRegex =
+  /(?<![-\w])defer(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?/i;
+const asyncAttrRegex =
+  /(?<![-\w])async(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?/i;
+const moduleTypeRegex =
+  /(?<![-\w])type\s*=\s*(?:"module"|'module'|module(?=\s|$))/i;
 
 function extractScriptTags(html) {
   const tags = [];
