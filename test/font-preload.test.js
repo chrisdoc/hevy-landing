@@ -10,7 +10,7 @@ test("built pages preload critical Latin WOFF2 fonts matching @font-face URLs", 
     const pageUrl = new URL(`../${page}`, import.meta.url);
     assert.ok(
       existsSync(pageUrl),
-      `Missing ${page}. Run "npm test" or "npm run pretest" to build dist/ first.`,
+      `Missing ${page}. Run "npm run pretest" or "npm test" to build dist/ first.`,
     );
     const html = await readFile(pageUrl, "utf8");
     const tags = [...html.matchAll(/<link\s+rel="preload"[^>]*>/g)].map(

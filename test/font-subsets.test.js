@@ -8,7 +8,7 @@ for (const page of ["dist/index.html", "dist/404.html"]) {
     const pageUrl = new URL(`../${page}`, import.meta.url);
     assert.ok(
       existsSync(pageUrl),
-      `Missing ${page}. Run "npm test" or "npm run pretest" to build dist/ first.`,
+      `Missing ${page}. Run "npm run pretest" or "npm test" to build dist/ first.`,
     );
     const html = await readFile(pageUrl, "utf8");
     const fontFaces = html.match(/@font-face\{[^}]*\}/g) ?? [];
@@ -30,7 +30,7 @@ test("dist/_astro emits only the 2 Latin .woff2 font files", async () => {
   const astroAssetsUrl = new URL("../dist/_astro", import.meta.url);
   assert.ok(
     existsSync(astroAssetsUrl),
-    'Missing dist/_astro. Run "npm test" or "npm run pretest" to build dist/ first.',
+    'Missing dist/_astro. Run "npm run pretest" or "npm test" to build dist/ first.',
   );
   const assets = await readdir(astroAssetsUrl);
   const woff2Files = assets.filter((file) => file.endsWith(".woff2")).sort();
