@@ -1,0 +1,36 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"a"> {
+  href: string;
+  showArrow?: boolean;
+  meta?: string;
+}
+
+const { href, showArrow = false, meta, ...rest } = Astro.props;
+---
+
+<a href={href} {...rest}>
+  <slot />
+  {meta ? (
+    <>
+      {" "}
+      <span>
+        {meta}
+        {showArrow && (
+          <>
+            {" "}
+            <span aria-hidden="true">↗</span>
+          </>
+        )}
+      </span>
+    </>
+  ) : (
+    showArrow && (
+      <>
+        {" "}
+        <span aria-hidden="true">↗</span>
+      </>
+    )
+  )}
+</a>

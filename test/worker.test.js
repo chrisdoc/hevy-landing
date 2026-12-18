@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import worker, { securityHeaders } from "../src/worker.ts";
+import { createMockHTMLRewriter } from "./helpers/mock-html-rewriter.js";
 
 const expectedHeaderNames = [
   "content-security-policy",
@@ -71,34 +72,7 @@ test("applies security headers to HTML responses when recording is disabled", as
 
 test("applies security headers and injects recorder script for HTML responses when recording is enabled", async (t) => {
   const previousHTMLRewriter = globalThis.HTMLRewriter;
-  let capturedSelector = null;
-  let appendedContent = null;
-  let appendedOptions = null;
-
-  class MockHTMLRewriter {
-    on(selector, handlers) {
-      capturedSelector = selector;
-      this.handlers = handlers;
-      return this;
-    }
-
-    transform(response) {
-      this.handlers.element({
-        append(content, options) {
-          appendedContent = content;
-          appendedOptions = options;
-        },
-      });
-      return new Response(
-        `<html><body><h1>Hello</h1>${appendedContent}</body></html>`,
-        {
-          status: response.status,
-          statusText: response.statusText,
-          headers: response.headers,
-        },
-      );
-    }
-  }
+  const { MockHTMLRewriter, selectors, appends } = createMockHTMLRewriter();
 
   globalThis.HTMLRewriter = MockHTMLRewriter;
   t.after(() => {
@@ -122,12 +96,17 @@ test("applies security headers and injects recorder script for HTML responses wh
   const response = await worker.fetch(createRequest("/", "US"), env);
   const body = await response.text();
 
-  assert.equal(capturedSelector, "body");
-  assert.match(appendedContent, /src="\/recorder\.js"/);
-  assert.match(appendedContent, /integrity="sha384-/);
+  assert.deepEqual(selectors, ["body"]);
+  assert.equal(appends.length, 1);
+  const [{ content: appendedContent, options: appendedOptions }] = appends;
+  assert.match(appendedContent, /\basync\b/);
+  assert.match(appendedContent, /src="\/recorder-loader\.js"/);
+  assert.match(appendedContent, /data-recorder-src="\/recorder\.js"/);
+  assert.match(appendedContent, /data-recorder-integrity="sha384-/);
+  assert.match(appendedContent, /\bintegrity="sha384-/);
   assert.match(appendedContent, /crossorigin="anonymous"/);
   assert.deepEqual(appendedOptions, { html: true });
-  assert.match(body, /src="\/recorder\.js"/);
+  assert.match(body, /src="\/recorder-loader\.js"/);
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("cache-control"), "private, no-store");
   assert.equal(response.headers.get("etag"), null);
