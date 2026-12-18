@@ -235,14 +235,10 @@ summary:focus-visible {
   font-size: 0.8125rem;
 }
 .demo-note {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  width: 100%;
   text-align: center;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: #647180;
-  margin: 13px 0;
+  margin: 18px 0 0;
 }
 .compatibility {
   border-block: 1px solid var(--line);
@@ -596,15 +592,19 @@ footer p {
 .skip,
 .skip-link {
   position: fixed;
-  top: -60px;
+  top: 0;
   left: 15px;
   background: var(--lime);
   z-index: 10;
   padding: 10px;
+  transform: translateY(calc(-100% - 1rem));
 }
 .skip:focus,
-.skip-link:focus {
+.skip:focus-visible,
+.skip-link:focus,
+.skip-link:focus-visible {
   top: 10px;
+  transform: translateY(0);
 }
 .sr-only {
   position: absolute;
@@ -694,11 +694,14 @@ footer p {
   .intro {
     font-size: 1.0625rem;
   }
+  .hero-demo,
   .conversation {
-    transform: none;
     max-width: 530px;
     width: 100%;
     justify-self: center;
+  }
+  .conversation {
+    transform: none;
   }
   .conversation-top {
     font-size: 0.75rem;
@@ -853,6 +856,7 @@ html:not(.enhanced) .panel + .panel {
 }
 .panel,
 .hero-copy,
+.hero-demo,
 .conversation {
   min-width: 0;
 }
