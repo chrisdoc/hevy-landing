@@ -9,6 +9,9 @@ const integrityAttrRegex =
   /(?<![-\w])integrity\s*=\s*(?:"(sha(?:256|384|512)-[A-Za-z0-9+/]+=*)"|'(sha(?:256|384|512)-[A-Za-z0-9+/]+=*)'|(sha(?:256|384|512)-[A-Za-z0-9+/]+=*))/;
 const crossoriginAttrRegex =
   /(?<![-\w])crossorigin(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?/i;
+const deferAttrRegex = /(?<![-\w])defer(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?/i;
+const asyncAttrRegex = /(?<![-\w])async(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?/i;
+const moduleTypeRegex = /(?<![-\w])type\s*=\s*(?:"module"|'module'|module(?=\s|$))/i;
 
 function extractScriptTags(html) {
   const tags = [];
@@ -30,6 +33,10 @@ function extractScriptTags(html) {
       isExternal: /^(https?:)?\/\//i.test(src),
       integrity,
       hasCrossorigin: crossoriginAttrRegex.test(attrs),
+      hasDefer: deferAttrRegex.test(attrs),
+      hasAsync: asyncAttrRegex.test(attrs),
+      isModule: moduleTypeRegex.test(attrs),
+      index: match.index,
     });
   }
   return tags;
@@ -169,6 +176,16 @@ test("worker injects pinned recorder loader script with matching SHA-384 integri
   }
 });
 
+function assertExternalScriptsAreNonBlocking(tags, sourceName) {
+  for (const tag of tags) {
+    if (!tag.isExternal) continue;
+    assert.ok(
+      tag.hasDefer || tag.hasAsync,
+      `${sourceName}: external script "${tag.src}" is missing defer or async`,
+    );
+  }
+}
+
 test("worker source and BaseLayout.astro have no unverified external script tags", async () => {
   const workerSource = await readFile(
     new URL("../src/worker.ts", import.meta.url),
@@ -180,8 +197,12 @@ test("worker source and BaseLayout.astro have no unverified external script tags
     new URL("../src/layouts/BaseLayout.astro", import.meta.url),
     "utf8",
   );
-  assertExternalScriptsHaveSri(
+  const baseLayoutTags = assertExternalScriptsHaveSri(
     baseLayoutSource,
+    "src/layouts/BaseLayout.astro",
+  );
+  assertExternalScriptsAreNonBlocking(
+    baseLayoutTags,
     "src/layouts/BaseLayout.astro",
   );
   assert.match(baseLayoutSource, /PUBLIC_UMAMI_SCRIPT_INTEGRITY/);
@@ -207,9 +228,40 @@ test("rendered dist/index.html has integrity and crossorigin on every external s
 
   const html = await readFile(distIndexUrl, "utf8");
   const tags = assertExternalScriptsHaveSri(html, "dist/index.html");
+  assertExternalScriptsAreNonBlocking(tags, "dist/index.html");
   const externalTags = tags.filter((tag) => tag.isExternal);
   assert.ok(
     externalTags.length > 0,
     "expected at least one external script tag in dist/index.html",
+  );
+
+  const amplitudeTag = externalTags.find((tag) =>
+    tag.src.startsWith("https://cdn.eu.amplitude.com/script/"),
+  );
+  assert.ok(
+    amplitudeTag,
+    "expected Amplitude external script tag in dist/index.html",
+  );
+  assert.equal(
+    amplitudeTag.hasDefer,
+    true,
+    "expected Amplitude script tag in dist/index.html to use defer",
+  );
+  assert.equal(
+    amplitudeTag.hasAsync,
+    false,
+    "expected Amplitude script tag in dist/index.html not to use async",
+  );
+
+  const baseLayoutModuleTag = tags.find(
+    (tag) => tag.isModule && /\/_astro\/BaseLayout\./.test(tag.src),
+  );
+  assert.ok(
+    baseLayoutModuleTag,
+    "expected compiled BaseLayout module script tag in dist/index.html",
+  );
+  assert.ok(
+    amplitudeTag.index < baseLayoutModuleTag.index,
+    "expected Amplitude script tag to appear before the compiled BaseLayout module script in dist/index.html",
   );
 });
