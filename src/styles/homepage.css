@@ -225,15 +225,6 @@ summary:focus-visible {
   font-size: 0.75rem;
   color: #d3dce4;
 }
-.conversation-bottom {
-  margin-top: 23px;
-  padding-top: 17px;
-  border-top: 1px solid #344152;
-  display: flex;
-  justify-content: space-between;
-  color: var(--lime);
-  font-size: 0.8125rem;
-}
 .demo-note {
   position: absolute;
   top: 100%;
@@ -302,11 +293,6 @@ summary:focus-visible {
   border-top: 1px solid var(--line);
   padding-top: 25px;
 }
-.feature-no {
-  font-family: monospace;
-  font-size: 0.8125rem;
-  color: #647180;
-}
 .feature-grid h3 {
   font-family: "Manrope Variable", sans-serif;
   font-size: 1.4375rem;
@@ -341,11 +327,6 @@ summary:focus-visible {
 .how-section .eyebrow {
   color: var(--lime);
 }
-.how-detail > p {
-  margin-top: 0;
-  color: #c4cdd7;
-  font-size: 1.0625rem;
-}
 .steps {
   list-style: none;
   padding: 0;
@@ -375,12 +356,6 @@ summary:focus-visible {
   font-size: 0.875rem;
   color: #bcc8d3;
   margin: 0;
-}
-.how-detail .callout {
-  border-top: 1px solid #344152;
-  padding-top: 23px;
-  font-size: 0.8125rem;
-  color: #c4cdd7;
 }
 .setup .section-heading {
   max-width: 680px;
@@ -593,7 +568,6 @@ footer p {
   font-size: 0.8125rem;
   text-decoration: none;
 }
-.skip,
 .skip-link {
   position: fixed;
   top: -60px;
@@ -602,7 +576,6 @@ footer p {
   z-index: 10;
   padding: 10px;
 }
-.skip:focus,
 .skip-link:focus {
   top: 10px;
 }
