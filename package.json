@@ -8,6 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "pretest": "node scripts/pretest-build.mjs",
     "test": "node --test",
     "format": "prettier --plugin prettier-plugin-astro --write src test astro.config.mjs package.json tsconfig.json wrangler.jsonc",
     "deploy": "npm run build && wrangler deploy",

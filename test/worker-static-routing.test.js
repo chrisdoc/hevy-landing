@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -117,23 +116,6 @@ function resolveRouteTarget(pathname, routing) {
   return "default";
 }
 
-function ensureDistBuilt() {
-  if (!existsSync(distDir)) {
-    execFileSync("npm", ["run", "build"], {
-      cwd: rootDir,
-      env: {
-        ...process.env,
-        PUBLIC_UMAMI_SCRIPT_URL:
-          process.env.PUBLIC_UMAMI_SCRIPT_URL ??
-          "https://analytics.example/script.js",
-        PUBLIC_UMAMI_WEBSITE_ID:
-          process.env.PUBLIC_UMAMI_WEBSITE_ID ?? "test-site-id",
-      },
-      stdio: "pipe",
-    });
-  }
-}
-
 async function listFilesRecursive(dir, baseDir = dir) {
   const entries = await readdir(dir, { withFileTypes: true });
   const files = [];
@@ -159,7 +141,10 @@ const CLOUDFLARE_CONTROL_FILES = new Set([
 ]);
 
 test("wrangler.jsonc routes all non-HTML dist assets to Asset Worker and HTML routes to Worker", async () => {
-  ensureDistBuilt();
+  assert.ok(
+    existsSync(distDir),
+    'Missing dist/ directory. Run "npm run pretest" or "npm test" to build dist/ first.',
+  );
 
   const rawConfig = await readFile(wranglerConfigPath, "utf8");
   const config = parseJsonc(rawConfig);
