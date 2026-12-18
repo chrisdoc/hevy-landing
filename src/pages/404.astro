@@ -9,18 +9,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   description="The requested Hevy MCP page could not be found."
   canonicalPath="/404/"
 >
-  <header class="wrap nav">
-    <a class="wordmark" href="/" aria-label="Hevy MCP home">
-      hevy<span>/mcp</span>
-    </a>
-    <nav aria-label="Main navigation">
-      <a href="/#possibilities">What it does</a>
-      <a href="/#how">How it works</a>
-      <a class="nav-cta" href="/#setup">
-        Set up
-      </a>
-    </nav>
-  </header>
   <main id="main-content" class="hero wrap not-found">
     <div class="hero-copy">
       <p class="eyebrow">404 · PAGE NOT FOUND</p>
@@ -57,26 +45,4 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       </div>
     </aside>
   </main>
-  <footer class="wrap">
-    <div>
-      <a class="wordmark" href="/" aria-label="Hevy MCP home">
-        hevy<span>/mcp</span>
-      </a>
-      <p>
-        Built by Christoph Kieslich. Open source under the MIT license.
-        <br />
-        Not an official Hevy product.
-      </p>
-    </div>
-    <div class="footer-links">
-      <a href="https://github.com/chrisdoc/hevy-mcp">GitHub project ↗</a>
-      <a href="https://www.npmjs.com/package/hevy-mcp">npm package ↗</a>
-      <a href="https://github.com/chrisdoc/hevy-mcp/issues">
-        Report an issue ↗
-      </a>
-      <a href="https://github.com/chrisdoc/hevy-mcp/blob/main/LICENSE">
-        MIT License ↗
-      </a>
-    </div>
-  </footer>
 </BaseLayout>

@@ -16,6 +16,9 @@ const {
   preloadFonts = [dmSansLatinWoff2, manropeLatinWoff2],
 } = Astro.props;
 const canonical = new URL(canonicalPath, Astro.site ?? Astro.url);
+const isHome = canonicalPath === "/";
+const homeHref = isHome ? "#" : "/";
+const sectionPrefix = isHome ? "" : "/";
 const umamiScriptUrl = import.meta.env.PUBLIC_UMAMI_SCRIPT_URL;
 const umamiWebsiteId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
 const umamiScriptIntegrity = import.meta.env.PUBLIC_UMAMI_SCRIPT_INTEGRITY;
@@ -101,7 +104,42 @@ if (umamiScriptIntegrity && !sriPattern.test(umamiScriptIntegrity)) {
     <a class="skip-link" href="#main-content">
       Skip to content
     </a>
+    <header class="wrap nav">
+      <a class="wordmark" href={homeHref} aria-label="Hevy MCP home">
+        hevy<span>/mcp</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href={`${sectionPrefix}#possibilities`}>What it does</a>
+        <a href={`${sectionPrefix}#how`}>How it works</a>
+        <a class="nav-cta" href={`${sectionPrefix}#setup`}>
+          Set up <span aria-hidden="true">↗</span>
+        </a>
+      </nav>
+    </header>
     <slot />
+    <footer class="wrap">
+      <div>
+        <a class="wordmark" href={homeHref} aria-label="Hevy MCP home">
+          hevy<span>/mcp</span>
+        </a>
+        <p>
+          Built by Christoph Kieslich. Open source under the MIT license.
+          <br />
+          Not an official Hevy product.
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/chrisdoc/hevy-mcp">GitHub project ↗</a>
+        <a href="https://www.npmjs.com/package/hevy-mcp">npm package ↗</a>
+        <a href="https://github.com/chrisdoc/hevy-mcp/issues">
+          Report an issue ↗
+        </a>
+        <a href="https://github.com/chrisdoc/hevy-mcp/blob/main/LICENSE">
+          MIT License ↗
+        </a>
+      </div>
+    </footer>
+    <slot name="after-footer" />
     {umamiScriptUrl && umamiWebsiteId && umamiScriptIntegrity && (
       <script
         is:inline
