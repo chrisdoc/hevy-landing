@@ -152,6 +152,12 @@ async function listFilesRecursive(dir, baseDir = dir) {
   return files.sort();
 }
 
+const CLOUDFLARE_CONTROL_FILES = new Set([
+  "/_headers",
+  "/_redirects",
+  "/.assetsignore",
+]);
+
 test("wrangler.jsonc routes all non-HTML dist assets to Asset Worker and HTML routes to Worker", async () => {
   ensureDistBuilt();
 
@@ -166,7 +172,9 @@ test("wrangler.jsonc routes all non-HTML dist assets to Asset Worker and HTML ro
   assert.ok(distPaths.length > 0, "Expected built files in dist/");
 
   const htmlPaths = distPaths.filter((p) => p.endsWith(".html"));
-  const nonHtmlPaths = distPaths.filter((p) => !p.endsWith(".html"));
+  const nonHtmlPaths = distPaths.filter(
+    (p) => !p.endsWith(".html") && !CLOUDFLARE_CONTROL_FILES.has(p),
+  );
 
   assert.ok(htmlPaths.length > 0, "Expected HTML files in dist/");
   assert.ok(
