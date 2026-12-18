@@ -30,7 +30,7 @@ Heatmaps and session recordings are injected by `src/worker.ts` only for request
 
 ## Content maintenance
 
-- Transport and client instructions live in `src/data/setup.ts` and feed the setup guide.
+- Transport and client instructions live in `src/pages/index.astro`, with tab and copy interactions handled by `src/scripts/homepage.js`.
 - Setup claims and commands should remain synchronized with the upstream Hevy MCP README.
 - Public examples must use placeholders. The optional key check sends the entered value directly from the browser to Hevy's official `/v1/user/info` endpoint. The landing-site Worker never receives, proxies, stores, or records the key, and the page does not persist it.
 - The demo video and poster remain static assets under `public/demo/` for direct viewing; the landing page links to the full-resolution recording instead of embedding it.
